@@ -1403,3 +1403,35 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
     scroll-behavior: auto;
   }
 }
+
+/* ---------------- parallax helpers ---------------- */
+
+[data-parallax],
+[data-parallax-x],
+[data-mouse] {
+  will-change: translate;
+}
+
+.sk-hero-canvas {
+  height: 130%;
+  top: -15%;
+}
+
+.sk-eye-mouse {
+  position: absolute;
+  inset: -3%;
+}
+
+.sk-card-art-wrap {
+  position: absolute;
+  inset: 0 -18%;
+}
+
+.sk-post-img {
+  position: relative;
+}
+
+.sk-post-img-inner {
+  position: absolute;
+  inset: -14% 0;
+}

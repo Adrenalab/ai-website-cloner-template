@@ -102,7 +102,7 @@ export function HeroStreaks() {
     };
   }, []);
 
-  return <canvas ref={ref} className="sk-hero-canvas" aria-hidden />;
+  return <canvas ref={ref} className="sk-hero-canvas" data-parallax="-0.45" aria-hidden />;
 }
 
 /* ------------------------------------------------------------------ */

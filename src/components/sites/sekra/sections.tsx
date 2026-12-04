@@ -67,7 +67,7 @@ export function Hero() {
       <HeroStreaks />
       <div className="sk-hero-fade" />
       <div className="sk-hero-content">
-        <h1 className="sk-display sk-hero-title">
+        <h1 className="sk-display sk-hero-title" data-parallax="0.28" data-fade>
           <span className="sk-line" style={{ "--d": 0 } as VarStyle}>
             <span>Strike</span>
           </span>
@@ -78,7 +78,7 @@ export function Hero() {
             <span>moment.</span>
           </span>
         </h1>
-        <div className="sk-hero-foot">
+        <div className="sk-hero-foot" data-parallax="0.12">
           <p className="sk-body sk-hero-lead">
             Sekra builds precision systems for people who move first. Calm until it counts. Exact when
             it does.
@@ -100,7 +100,7 @@ export function Hero() {
 function RotatingBadge() {
   const text = "MOVE FIRST · SEKRA · STRIKE ONCE · SEKRA · ";
   return (
-    <svg className="sk-badge" viewBox="0 0 120 120" aria-hidden>
+    <svg className="sk-badge" viewBox="0 0 120 120" data-parallax="0.6" aria-hidden>
       <defs>
         <path id="sk-badge-circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
       </defs>
@@ -129,7 +129,7 @@ export function Manifesto() {
   return (
     <section ref={ref} className="sk-section sk-manifesto" style={{ "--n": words.length } as VarStyle}>
       <Eyebrow>Manifesto</Eyebrow>
-      <p className="sk-display sk-manifesto-text">
+      <p className="sk-display sk-manifesto-text" data-parallax="0.12">
         {words.map(({ w, lime }, i) => (
           <span key={i} className={lime ? "sk-lime" : undefined} style={{ "--i": i } as VarStyle}>
             {w}{" "}
@@ -149,7 +149,9 @@ export function EyeReveal() {
     <section ref={ref} className="sk-eye" aria-label="Sees everything. Misses nothing.">
       <div className="sk-sticky">
         <div className="sk-eye-frame">
-          <EyeArt className="sk-eye-art" />
+          <div className="sk-eye-mouse" data-mouse="18">
+            <EyeArt className="sk-eye-art" />
+          </div>
         </div>
         <h2 className="sk-display sk-eye-a">
           Sees
@@ -266,7 +268,7 @@ export function Instinct() {
     <section ref={ref} className="sk-instinct" id="instinct">
       <div className="sk-sticky">
         <div ref={track} className="sk-track">
-          <div className="sk-instinct-intro">
+          <div className="sk-instinct-intro" data-parallax-x="0.12">
             <Eyebrow>Instinct</Eyebrow>
             <h2 className="sk-display sk-h2">
               Three moves.
@@ -281,7 +283,9 @@ export function Instinct() {
           {MOVES.map((m, i) => (
             <article key={m.name} className="sk-card" data-hover>
               <span className="sk-card-num">0{i + 1}</span>
-              <RibbonArt variant={m.art} className="sk-card-art" />
+              <div className="sk-card-art-wrap" data-parallax-x="-0.18">
+                <RibbonArt variant={m.art} className="sk-card-art" />
+              </div>
               <div className="sk-card-foot">
                 <h3 className="sk-display sk-card-title">{m.name}</h3>
                 <p className="sk-body">{m.text}</p>
@@ -342,7 +346,7 @@ export function Platform() {
       </div>
 
       <div className="sk-dash" data-reveal>
-        <div className="sk-panel sk-panel-wide">
+        <div className="sk-panel sk-panel-wide" data-parallax="0.02">
           <div className="sk-panel-head">
             <span>Response time</span>
             <span className="sk-live">
@@ -366,7 +370,7 @@ export function Platform() {
           </svg>
         </div>
 
-        <div className="sk-panel">
+        <div className="sk-panel" data-parallax="0.04">
           <div className="sk-panel-head">
             <span>Field view</span>
           </div>
@@ -378,7 +382,7 @@ export function Platform() {
           <p className="sk-panel-foot">Three signals in range</p>
         </div>
 
-        <div className="sk-panel">
+        <div className="sk-panel" data-parallax="0.06">
           <div className="sk-panel-head">
             <span>Signal</span>
           </div>
@@ -390,7 +394,7 @@ export function Platform() {
           <p className="sk-panel-foot">Noise filtered in real time</p>
         </div>
 
-        <div className="sk-panel">
+        <div className="sk-panel" data-parallax="0.08">
           <div className="sk-panel-head">
             <span>Events</span>
           </div>
@@ -408,7 +412,7 @@ export function Platform() {
           </ul>
         </div>
 
-        <div className="sk-panel">
+        <div className="sk-panel" data-parallax="0.10">
           <div className="sk-panel-head">
             <span>Readiness</span>
           </div>
@@ -500,7 +504,7 @@ export function Origin() {
       </div>
       <div className="sk-stats">
         {stats.map((s) => (
-          <div key={s.u} className="sk-stat" data-reveal>
+          <div key={s.u} className="sk-stat" data-reveal data-parallax={String(0.04 + stats.indexOf(s) * 0.06)}>
             <p className="sk-display sk-stat-num">
               <CountUp to={s.n} decimals={s.d} />
               <span className="sk-lime sk-stat-unit">{s.u}</span>
@@ -543,8 +547,8 @@ export function LongLine() {
       <svg className="sk-longline-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
         <line x1="-20" y1="560" x2="1020" y2="80" pathLength={1} />
       </svg>
-      <div className="sk-mist" aria-hidden />
-      <div className="sk-longline-copy">
+      <div className="sk-mist" data-parallax="-0.25" aria-hidden />
+      <div className="sk-longline-copy" data-parallax="0.2">
         <h2 className="sk-display sk-h2" data-reveal>
           Built for
           <br />
@@ -586,9 +590,11 @@ export function Journal() {
       </div>
       <div className="sk-posts">
         {POSTS.map((p) => (
-          <a key={p.title} href="#journal" className="sk-post" data-reveal>
+          <a key={p.title} href="#journal" className="sk-post" data-reveal data-parallax={String(POSTS.indexOf(p) * 0.07)}>
             <div className="sk-post-img">
+              <div className="sk-post-img-inner" data-parallax="-0.12">
               {p.art === "eye" ? <EyeArt className="sk-fill" /> : <RibbonArt variant={p.art} className="sk-fill" />}
+              </div>
             </div>
             <div className="sk-post-meta">
               <span>{p.tag}</span>
@@ -612,7 +618,7 @@ export function Access() {
     <section className="sk-access" id="access">
       <ParticleBird />
       <div className="sk-access-copy">
-        <h2 className="sk-display sk-access-title">
+        <h2 className="sk-display sk-access-title" data-parallax="0.1">
           Move <span className="sk-lime">first.</span>
         </h2>
         <p className="sk-body">

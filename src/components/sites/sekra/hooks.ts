@@ -72,3 +72,78 @@ export function prefersReducedMotion() {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+
+/**
+ * Parallax driven by scroll and pointer, written to the independent `translate` property so it
+ * composes with reveal/hover transforms.
+ * - `data-parallax="k"`: vertical offset = distance of the element's centre from the viewport centre × k
+ *   (k < 0 lags behind the scroll, k > 0 moves ahead of it).
+ * - `data-parallax-x="k"`: same on the horizontal axis (for the horizontal track).
+ * - `data-mouse="px"`: follows the pointer by up to ±px.
+ * - `data-fade`: fades out as the element moves above the viewport centre.
+ */
+export function startParallax(): () => void {
+  if (prefersReducedMotion()) return () => {};
+  type Item = { el: HTMLElement; ky: number; kx: number; km: number; fade: boolean; y: number; x: number };
+  const items: Item[] = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-parallax],[data-parallax-x],[data-mouse]"),
+  ).map((el) => ({
+    el,
+    ky: parseFloat(el.dataset.parallax ?? "0"),
+    kx: parseFloat(el.dataset.parallaxX ?? "0"),
+    km: parseFloat(el.dataset.mouse ?? "0"),
+    fade: el.hasAttribute("data-fade"),
+    y: 0,
+    x: 0,
+  }));
+  let mx = 0;
+  let my = 0;
+  let sx = 0;
+  let sy = 0;
+  let raf = 0;
+  const small = () => window.innerWidth < 700;
+  const loop = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const damp = small() ? 0.5 : 1;
+    sx += (mx - sx) * 0.08;
+    sy += (my - sy) * 0.08;
+    for (const it of items) {
+      const r = it.el.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) continue;
+      // layout position without our own offset
+      const cy = r.top + r.height / 2 - it.y;
+      const cx = r.left + r.width / 2 - it.x;
+      // elements that start inside the first screen move from zero (no offset at load)
+      const above = cy + window.scrollY < vh;
+      let y = it.ky ? (above ? -window.scrollY : cy - vh / 2) * it.ky * damp : 0;
+      let x = it.kx ? (cx - vw / 2) * it.kx * damp : 0;
+      if (it.km) {
+        x += sx * it.km;
+        y += sy * it.km;
+      }
+      it.y = y;
+      it.x = x;
+      it.el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      if (it.fade) {
+        const o = Math.min(1, Math.max(0, 1 + (cy - vh / 2) / (vh * 0.9)));
+        it.el.style.opacity = o.toFixed(3);
+      }
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  const onMove = (e: PointerEvent) => {
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+  };
+  window.addEventListener("pointermove", onMove);
+  raf = requestAnimationFrame(loop);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("pointermove", onMove);
+  };
+}
+
+export function useParallax() {
+  useEffect(() => startParallax(), []);
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReveal } from "./hooks";
+import { useParallax, useReveal } from "./hooks";
 import { Cursor, ScrollProgress } from "./interactive";
 import {
   Access,
@@ -21,6 +21,7 @@ import {
 
 export function SekraPage() {
   useReveal();
+  useParallax();
   return (
     <div className="sk-root">
       <ScrollProgress />

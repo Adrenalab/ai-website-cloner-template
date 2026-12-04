@@ -189,5 +189,5 @@ export function ParticleBird() {
     };
   }, []);
 
-  return <canvas ref={ref} className="sk-particles" aria-hidden />;
+  return <canvas ref={ref} className="sk-particles" data-parallax="-0.12" aria-hidden />;
 }
