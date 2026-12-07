@@ -101,46 +101,60 @@ export function startParallax(): () => void {
   let sx = 0;
   let sy = 0;
   let raf = 0;
-  const small = () => window.innerWidth < 700;
-  const loop = () => {
+  const frame = () => {
+    raf = 0;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const damp = small() ? 0.5 : 1;
-    sx += (mx - sx) * 0.08;
-    sy += (my - sy) * 0.08;
-    for (const it of items) {
-      const r = it.el.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) continue;
+    const scrollY = window.scrollY;
+    const damp = vw < 700 ? 0.5 : 1;
+    sx += (mx - sx) * 0.16;
+    sy += (my - sy) * 0.16;
+    // 1) read every rect first (one style/layout flush per frame)…
+    const rects = items.map((it) => it.el.getBoundingClientRect());
+    // 2) …then write every offset
+    items.forEach((it, i) => {
+      const r = rects[i];
+      if (r.bottom < -vh || r.top > vh * 2) return;
       // layout position without our own offset
       const cy = r.top + r.height / 2 - it.y;
       const cx = r.left + r.width / 2 - it.x;
       // elements that start inside the first screen move from zero (no offset at load)
-      const above = cy + window.scrollY < vh;
-      let y = it.ky ? (above ? -window.scrollY : cy - vh / 2) * it.ky * damp : 0;
+      const above = cy + scrollY < vh;
+      let y = it.ky ? (above ? -scrollY : cy - vh / 2) * it.ky * damp : 0;
       let x = it.kx ? (cx - vw / 2) * it.kx * damp : 0;
       if (it.km) {
         x += sx * it.km;
         y += sy * it.km;
       }
+      if (Math.abs(x - it.x) < 0.05 && Math.abs(y - it.y) < 0.05) return;
       it.y = y;
       it.x = x;
-      it.el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      it.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
       if (it.fade) {
         const o = Math.min(1, Math.max(0, 1 + (cy - vh / 2) / (vh * 0.9)));
         it.el.style.opacity = o.toFixed(3);
       }
-    }
-    raf = requestAnimationFrame(loop);
+    });
+    // keep running only while the pointer easing is still settling
+    if (Math.abs(mx - sx) > 0.002 || Math.abs(my - sy) > 0.002) kick();
+  };
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
   };
   const onMove = (e: PointerEvent) => {
     mx = (e.clientX / window.innerWidth - 0.5) * 2;
     my = (e.clientY / window.innerHeight - 0.5) * 2;
+    kick();
   };
-  window.addEventListener("pointermove", onMove);
-  raf = requestAnimationFrame(loop);
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", kick);
+  kick();
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("scroll", kick);
+    window.removeEventListener("resize", kick);
   };
 }
 

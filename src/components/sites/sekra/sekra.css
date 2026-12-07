@@ -120,8 +120,8 @@ html {
   opacity: 0;
   transform: translateY(28px);
   transition:
-    opacity 0.9s var(--sk-ease),
-    transform 0.9s var(--sk-ease);
+    opacity 0.6s var(--sk-ease),
+    transform 0.6s var(--sk-ease);
 }
 
 [data-reveal].is-in {
@@ -129,56 +129,7 @@ html {
   transform: none;
 }
 
-/* ---------------- cursor + progress ---------------- */
-
-.sk-has-cursor,
-.sk-has-cursor * {
-  cursor: none !important;
-}
-
-.sk-cursor-ring,
-.sk-cursor-dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  z-index: 100;
-  border-radius: 50%;
-}
-
-.sk-cursor-ring {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-  border: 1px solid rgba(237, 237, 232, 0.7);
-  transition:
-    width 0.3s var(--sk-ease),
-    height 0.3s var(--sk-ease),
-    margin 0.3s var(--sk-ease),
-    background 0.3s,
-    border-color 0.3s;
-  mix-blend-mode: difference;
-}
-
-.sk-cursor-ring.is-hover {
-  width: 54px;
-  height: 54px;
-  margin: -27px 0 0 -27px;
-  border-color: var(--sk-lime);
-  background: rgba(214, 242, 58, 0.12);
-}
-
-.sk-cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: var(--sk-lime);
-}
-
-html:not(.sk-has-cursor) .sk-cursor-ring,
-html:not(.sk-has-cursor) .sk-cursor-dot {
-  display: none;
-}
+/* ---------------- progress ---------------- */
 
 .sk-progress {
   position: fixed;
@@ -241,9 +192,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   padding: 5px;
   border: 1px solid var(--sk-line);
   border-radius: 999px;
-  background: rgba(10, 10, 10, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 10, 10, 0.86);
 }
 
 .sk-nav-pill a {
@@ -278,8 +227,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   padding: 9px 14px;
   border-radius: 999px;
   border: 1px solid var(--sk-line);
-  background: rgba(10, 10, 10, 0.55);
-  backdrop-filter: blur(14px);
+  background: rgba(10, 10, 10, 0.86);
   transition: border-color 0.25s;
 }
 
@@ -490,7 +438,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
 
 .sk-eye-a {
   opacity: calc(clamp(0, (var(--p, 0) - 0.38) * 8, 1) - clamp(0, (var(--p, 0) - 0.6) * 8, 1));
-  filter: blur(calc(clamp(0, (var(--p, 0) - 0.6) * 8, 1) * 8px));
+  transform: translateY(calc(clamp(0, (var(--p, 0) - 0.6) * 8, 1) * -24px));
 }
 
 .sk-eye-b {
@@ -643,7 +591,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: transform 1.2s var(--sk-ease);
+  transition: transform 0.7s var(--sk-ease);
 }
 
 .sk-card:hover .sk-card-art {
@@ -1111,7 +1059,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
 }
 
 .sk-post-img > svg {
-  transition: transform 1s var(--sk-ease);
+  transition: transform 0.6s var(--sk-ease);
 }
 
 .sk-post:hover .sk-post-img > svg {
@@ -1182,8 +1130,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   padding: 5px;
   border-radius: 999px;
   border: 1px solid var(--sk-line);
-  background: rgba(15, 15, 14, 0.8);
-  backdrop-filter: blur(10px);
+  background: rgba(15, 15, 14, 0.92);
 }
 
 .sk-form input {
@@ -1450,6 +1397,7 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   position: absolute;
   inset: -15% 0 -15% 0;
   animation: sk-hero-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 .sk-hero-photo img {

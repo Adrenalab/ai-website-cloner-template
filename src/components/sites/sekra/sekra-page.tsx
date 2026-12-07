@@ -1,7 +1,7 @@
 "use client";
 
 import { useParallax, useReveal } from "./hooks";
-import { Cursor, ScrollProgress } from "./interactive";
+import { ScrollProgress } from "./interactive";
 import {
   Access,
   EyeReveal,
@@ -41,7 +41,6 @@ export function SekraPage() {
         <Access />
       </main>
       <Footer />
-      <Cursor />
     </div>
   );
 }

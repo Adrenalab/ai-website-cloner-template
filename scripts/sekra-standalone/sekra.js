@@ -77,29 +77,6 @@
   burger?.addEventListener("click", () => setMenu(burger.getAttribute("aria-expanded") !== "true"));
   $$("a", pill || document.createElement("div")).forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
-  /* ---------- custom cursor ---------- */
-  if (matchMedia("(pointer: fine)").matches) {
-    document.documentElement.classList.add("sk-has-cursor");
-    const ring = $(".sk-cursor-ring");
-    const dot = $(".sk-cursor-dot");
-    let x = innerWidth / 2,
-      y = innerHeight / 2,
-      rx = x,
-      ry = y;
-    addEventListener("pointermove", (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      ring?.classList.toggle("is-hover", !!e.target.closest?.("a,button,input,[data-hover]"));
-    });
-    (function loop() {
-      rx += (x - rx) * 0.18;
-      ry += (y - ry) * 0.18;
-      if (ring) ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      if (dot) dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-      requestAnimationFrame(loop);
-    })();
-  }
-
   /* ---------- hero light streaks ---------- */
   function rng(seed) {
     let s = seed >>> 0;
@@ -119,13 +96,13 @@
       mx = 0,
       my = 0;
     function build() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 1.25);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      streaks = Array.from({ length: 26 }, (_, i) => ({
+      streaks = Array.from({ length: 16 }, (_, i) => ({
         y: h * (0.22 + rand() * 0.5),
         x: rand() * w,
         len: w * (0.35 + rand() * 0.7),
@@ -149,8 +126,6 @@
         g.addColorStop(0.8, `rgba(${c},${s.lime ? 0.6 : s.a * 0.5})`);
         g.addColorStop(1, `rgba(${c},0)`);
         ctx.fillStyle = g;
-        ctx.shadowColor = `rgba(${c},0.9)`;
-        ctx.shadowBlur = s.lime ? 30 : 12;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.quadraticCurveTo(x + s.len * 0.6, y - s.w + mx * 6, x + s.len, y);
@@ -158,16 +133,21 @@
         ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
-      ctx.shadowBlur = 0;
-      if (!reduced) requestAnimationFrame(draw);
+      heroRaf = !reduced && heroVisible ? requestAnimationFrame(draw) : 0;
     }
     addEventListener("pointermove", (e) => {
       mx = e.clientX / innerWidth - 0.5;
       my = e.clientY / innerHeight - 0.5;
     });
     addEventListener("resize", build);
+    let heroRaf = 0,
+      heroVisible = true;
+    new IntersectionObserver(([e]) => {
+      heroVisible = e.isIntersecting;
+      if (heroVisible && !heroRaf) heroRaf = requestAnimationFrame(draw);
+    }).observe(canvas);
     build();
-    requestAnimationFrame(draw);
+    heroRaf = requestAnimationFrame(draw);
   })();
 
   /* ---------- products: hover fill + cursor-following preview ---------- */
@@ -339,36 +319,52 @@
     let mx = 0,
       my = 0,
       sx = 0,
-      sy = 0;
-    addEventListener("pointermove", (e) => {
-      mx = (e.clientX / innerWidth - 0.5) * 2;
-      my = (e.clientY / innerHeight - 0.5) * 2;
-    });
-    (function loop() {
+      sy = 0,
+      raf = 0;
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    function frame() {
+      raf = 0;
       const vw = innerWidth,
         vh = innerHeight,
+        sy0 = scrollY,
         damp = vw < 700 ? 0.5 : 1;
-      sx += (mx - sx) * 0.08;
-      sy += (my - sy) * 0.08;
-      for (const it of items) {
-        const r = it.el.getBoundingClientRect();
-        if (r.bottom < -vh || r.top > vh * 2) continue;
+      sx += (mx - sx) * 0.16;
+      sy += (my - sy) * 0.16;
+      const rects = items.map((it) => it.el.getBoundingClientRect());
+      items.forEach((it, i) => {
+        const r = rects[i];
+        if (r.bottom < -vh || r.top > vh * 2) return;
         const cy = r.top + r.height / 2 - it.y;
         const cx = r.left + r.width / 2 - it.x;
-        const above = cy + scrollY < vh;
-        let y = it.ky ? (above ? -scrollY : cy - vh / 2) * it.ky * damp : 0;
+        const above = cy + sy0 < vh;
+        let y = it.ky ? (above ? -sy0 : cy - vh / 2) * it.ky * damp : 0;
         let x = it.kx ? (cx - vw / 2) * it.kx * damp : 0;
         if (it.km) {
           x += sx * it.km;
           y += sy * it.km;
         }
+        if (Math.abs(x - it.x) < 0.05 && Math.abs(y - it.y) < 0.05) return;
         it.y = y;
         it.x = x;
-        it.el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+        it.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
         if (it.fade) it.el.style.opacity = clamp(1 + (cy - vh / 2) / (vh * 0.9), 0, 1).toFixed(3);
-      }
-      requestAnimationFrame(loop);
-    })();
+      });
+      if (Math.abs(mx - sx) > 0.002 || Math.abs(my - sy) > 0.002) kick();
+    }
+    addEventListener(
+      "pointermove",
+      (e) => {
+        mx = (e.clientX / innerWidth - 0.5) * 2;
+        my = (e.clientY / innerHeight - 0.5) * 2;
+        kick();
+      },
+      { passive: true },
+    );
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick);
+    kick();
   })();
 
   /* ---------- access form ---------- */

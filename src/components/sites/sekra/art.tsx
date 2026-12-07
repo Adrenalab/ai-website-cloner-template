@@ -38,13 +38,13 @@ export function HeroStreaks() {
     let my = 0;
 
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      streaks = Array.from({ length: 26 }, (_, i) => {
+      streaks = Array.from({ length: 16 }, (_, i) => {
         const band = 0.22 + rand() * 0.5;
         return {
           y: h * band,
@@ -72,8 +72,6 @@ export function HeroStreaks() {
         g.addColorStop(0.8, `rgba(${c},${s.lime ? 0.6 : s.a * 0.5})`);
         g.addColorStop(1, `rgba(${c},0)`);
         ctx.fillStyle = g;
-        ctx.shadowColor = `rgba(${c},0.9)`;
-        ctx.shadowBlur = s.lime ? 30 : 12;
         ctx.beginPath();
         // tapered streak: thick in the middle, sharp at the ends
         ctx.moveTo(x, y);
@@ -82,8 +80,7 @@ export function HeroStreaks() {
         ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
-      ctx.shadowBlur = 0;
-      if (!still) raf = requestAnimationFrame(draw);
+      raf = !still && visible ? requestAnimationFrame(draw) : 0;
     };
 
     const onMove = (e: PointerEvent) => {
@@ -91,11 +88,18 @@ export function HeroStreaks() {
       my = e.clientY / window.innerHeight - 0.5;
     };
 
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    });
+    io.observe(canvas);
     build();
     raf = requestAnimationFrame(draw);
     window.addEventListener("resize", build);
     window.addEventListener("pointermove", onMove);
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", build);
       window.removeEventListener("pointermove", onMove);

@@ -5,52 +5,6 @@ import { SEKRA_MARK_PATHS } from "./logo";
 import { prefersReducedMotion } from "./hooks";
 
 /* ------------------------------------------------------------------ */
-/* Custom cursor: small ring that trails a dot; grows over links       */
-/* ------------------------------------------------------------------ */
-
-export function Cursor() {
-  const ring = useRef<HTMLDivElement>(null);
-  const dot = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    document.documentElement.classList.add("sk-has-cursor");
-    let x = innerWidth / 2;
-    let y = innerHeight / 2;
-    let rx = x;
-    let ry = y;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      x = e.clientX;
-      y = e.clientY;
-      const t = e.target as HTMLElement | null;
-      ring.current?.classList.toggle("is-hover", !!t?.closest("a,button,input,[data-hover]"));
-    };
-    const loop = () => {
-      rx += (x - rx) * 0.18;
-      ry += (y - ry) * 0.18;
-      if (ring.current) ring.current.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      if (dot.current) dot.current.style.transform = `translate3d(${x}px,${y}px,0)`;
-      raf = requestAnimationFrame(loop);
-    };
-    window.addEventListener("pointermove", move);
-    raf = requestAnimationFrame(loop);
-    return () => {
-      document.documentElement.classList.remove("sk-has-cursor");
-      window.removeEventListener("pointermove", move);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  return (
-    <>
-      <div ref={ring} className="sk-cursor-ring" aria-hidden />
-      <div ref={dot} className="sk-cursor-dot" aria-hidden />
-    </>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Scroll progress bar under the nav                                   */
 /* ------------------------------------------------------------------ */
 
