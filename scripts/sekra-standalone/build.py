@@ -25,6 +25,15 @@ body, n = re.subn(
 assert n == 3, n
 
 
+def inline_img(m: re.Match) -> str:
+    data = base64.b64encode((ROOT / "public/sites/sekra" / m.group(1)).read_bytes()).decode()
+    return f"data:image/jpeg;base64,{data}"
+
+
+body, n_img = re.subn(r"/sites/sekra/([a-z]+\.jpg)", inline_img, body)
+assert n_img >= 7, n_img
+
+
 def font(family: str, rel: str) -> str:
     data = base64.b64encode((ROOT / rel).read_bytes()).decode()
     return (

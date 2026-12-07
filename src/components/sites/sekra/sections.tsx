@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { EyeArt, HeroStreaks, RibbonArt, type RibbonVariant } from "./art";
+import { HeroStreaks, type RibbonVariant } from "./art";
+import { Photo, SEKRA_IMG } from "./photo";
 import { useScrollProgress } from "./hooks";
 import { ParticleBird } from "./interactive";
 import { SekraLogo, SekraMark } from "./logo";
@@ -64,6 +65,9 @@ export function Nav() {
 export function Hero() {
   return (
     <section className="sk-hero" id="top">
+      <div className="sk-hero-photo" data-parallax="-0.45" aria-hidden>
+        <Photo src={SEKRA_IMG.hero} className="sk-fill sk-cover" priority />
+      </div>
       <HeroStreaks />
       <div className="sk-hero-fade" />
       <div className="sk-hero-content">
@@ -150,7 +154,7 @@ export function EyeReveal() {
       <div className="sk-sticky">
         <div className="sk-eye-frame">
           <div className="sk-eye-mouse" data-mouse="18">
-            <EyeArt className="sk-eye-art" />
+            <Photo src={SEKRA_IMG.eye} className="sk-eye-art sk-cover" />
           </div>
         </div>
         <h2 className="sk-display sk-eye-a">
@@ -228,17 +232,11 @@ export function Products() {
           </a>
         ))}
         <div ref={previewRef} className={`sk-preview ${active !== null ? "is-on" : ""}`} aria-hidden>
-          {PRODUCTS.map((p, i) =>
-            p.art === "mist" ? (
-              <div key={p.name} className={`sk-preview-img ${active === i ? "is-on" : ""}`}>
-                <EyeArt className="sk-fill" />
-              </div>
-            ) : (
-              <div key={p.name} className={`sk-preview-img ${active === i ? "is-on" : ""}`}>
-                <RibbonArt variant={p.art} className="sk-fill" />
-              </div>
-            ),
-          )}
+          {PRODUCTS.map((p, i) => (
+            <div key={p.name} className={`sk-preview-img ${active === i ? "is-on" : ""}`}>
+              <Photo src={SEKRA_IMG[p.art]} className="sk-fill sk-cover" />
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -284,7 +282,7 @@ export function Instinct() {
             <article key={m.name} className="sk-card" data-hover>
               <span className="sk-card-num">0{i + 1}</span>
               <div className="sk-card-art-wrap" data-parallax-x="-0.18">
-                <RibbonArt variant={m.art} className="sk-card-art" />
+                <Photo src={SEKRA_IMG[m.art]} className="sk-card-art sk-cover" />
               </div>
               <div className="sk-card-foot">
                 <h3 className="sk-display sk-card-title">{m.name}</h3>
@@ -547,7 +545,9 @@ export function LongLine() {
       <svg className="sk-longline-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
         <line x1="-20" y1="560" x2="1020" y2="80" pathLength={1} />
       </svg>
-      <div className="sk-mist" data-parallax="-0.25" aria-hidden />
+      <div className="sk-mist" data-parallax="-0.25" aria-hidden>
+        <Photo src={SEKRA_IMG.fog} className="sk-fill sk-cover" />
+      </div>
       <div className="sk-longline-copy" data-parallax="0.2">
         <h2 className="sk-display sk-h2" data-reveal>
           Built for
@@ -593,7 +593,7 @@ export function Journal() {
           <a key={p.title} href="#journal" className="sk-post" data-reveal data-parallax={String(POSTS.indexOf(p) * 0.07)}>
             <div className="sk-post-img">
               <div className="sk-post-img-inner" data-parallax="-0.12">
-              {p.art === "eye" ? <EyeArt className="sk-fill" /> : <RibbonArt variant={p.art} className="sk-fill" />}
+              <Photo src={SEKRA_IMG[p.art === "eye" ? "head" : p.art === "mist" ? "fog" : p.art]} className="sk-fill sk-cover" />
               </div>
             </div>
             <div className="sk-post-meta">

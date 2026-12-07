@@ -1435,3 +1435,56 @@ html:not(.sk-has-cursor) .sk-cursor-dot {
   position: absolute;
   inset: -14% 0;
 }
+
+/* ---------------- generated photography ---------------- */
+
+.sk-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.sk-hero-photo {
+  position: absolute;
+  inset: -15% 0 -15% 0;
+  animation: sk-hero-drift 22s ease-in-out infinite alternate;
+}
+
+.sk-hero-photo img {
+  object-position: 70% 50%;
+}
+
+@keyframes sk-hero-drift {
+  from {
+    transform: scale(1.06) translateX(-1.5%);
+  }
+  to {
+    transform: scale(1.12) translateX(1.5%);
+  }
+}
+
+/* the canvas streaks now sit on top of the photo as a live light layer */
+.sk-hero-canvas {
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+.sk-eye-art.sk-cover {
+  object-position: 62% 50%;
+}
+
+.sk-card-art.sk-cover {
+  position: absolute;
+  inset: 0;
+}
+
+.sk-mist {
+  background: none;
+  filter: none;
+  height: 60%;
+  inset: auto 0 -6% 0;
+  opacity: 0.9;
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+}
